@@ -1,5 +1,13 @@
 # @olinfo/quizms-mdx
 
+## 5.2.2
+
+### Patch Changes
+
+- [#113](https://github.com/olimpiadi-informatica/quizms/pull/113) [`6f73396`](https://github.com/olimpiadi-informatica/quizms/commit/6f733962b6581eb4c21bc595ca4daff2b56e12ea) Thanks [@franfill1](https://github.com/franfill1)! - Validate `openNumber` inputs on the client so non-numeric characters are rejected before typing and intermediate states (`-`, `.`, `-.`, trailing `.`) are preserved without submitting `NaN`.
+- Updated dependencies [[`f93aeb4`](https://github.com/olimpiadi-informatica/quizms/commit/f93aeb440e7e18f8f0ed92779212143fd19ef5bb), [`f93aeb4`](https://github.com/olimpiadi-informatica/quizms/commit/f93aeb440e7e18f8f0ed92779212143fd19ef5bb)]:
+  - @olinfo/quizms@5.4.0
+
 ## 5.2.1
 
 ### Patch Changes

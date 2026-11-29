@@ -1,5 +1,19 @@
 # @olinfo/quizms-firebase
 
+## 5.5.0
+
+### Minor Changes
+
+- [#115](https://github.com/olimpiadi-informatica/quizms/pull/115) [`f93aeb4`](https://github.com/olimpiadi-informatica/quizms/commit/f93aeb440e7e18f8f0ed92779212143fd19ef5bb) Thanks [@Alenygam](https://github.com/Alenygam)! - Students can no longer be readmitted to the contest after submitting, and submission requests are approved with a confirmation code.
+  - Removed the "Reopen contest" action of the teacher table, with the `teacherReopenStudent` API and the `reopenStudent` prop of `TeacherProvider`.
+  - In `teacher_approval` mode, the student is shown a 3-digit code when requesting the submission: the teacher must enter it to approve the request, as for the access requests. `approveSubmission` now takes the code as third argument, and `teacherApproveSubmission` requires it.
+  - Access request codes are now always 3 digits (they could be `1000`).
+
+### Patch Changes
+
+- Updated dependencies [[`f93aeb4`](https://github.com/olimpiadi-informatica/quizms/commit/f93aeb440e7e18f8f0ed92779212143fd19ef5bb), [`f93aeb4`](https://github.com/olimpiadi-informatica/quizms/commit/f93aeb440e7e18f8f0ed92779212143fd19ef5bb)]:
+  - @olinfo/quizms@5.4.0
+
 ## 5.4.0
 
 ### Minor Changes
