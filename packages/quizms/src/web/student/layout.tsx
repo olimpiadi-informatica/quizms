@@ -27,12 +27,13 @@ import {
 } from "~/web/components";
 
 import { useStudent } from "./context";
-import { CompletedModal, SubmitModal } from "./modals";
+import { CompletedModal, formatApprovalCode, PendingApprovalModal, SubmitModal } from "./modals";
 
 export function StudentLayout({ children }: { children: ReactNode }) {
   const { t } = useLingui();
   const completedRef = useRef<HTMLDialogElement>(null);
   const submitRef = useRef<HTMLDialogElement>(null);
+  const pendingRef = useRef<HTMLDialogElement>(null);
 
   const {
     contest,
@@ -95,6 +96,21 @@ export function StudentLayout({ children }: { children: ReactNode }) {
     }
     prevPhase.current = phase;
   }, [phase]);
+
+  // The code for the teacher is shown in a dialog as soon as the request is sent (and after a
+  // reload), and hidden when the teacher answers. The fullscreen warning replaces the whole page,
+  // dialog included: show it again afterwards.
+  const showingWarning = !!warningDeadline && !terminated;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reopen the dialog when it is mounted again after the fullscreen warning
+  useEffect(() => {
+    const modal = pendingRef.current;
+    if (!modal) return;
+    if (phase === "pending_approval" && !modal.open) {
+      modal.showModal();
+    } else if (phase !== "pending_approval" && modal.open) {
+      modal.close();
+    }
+  }, [phase, showingWarning]);
 
   const submit = async () => {
     const modal = submitRef.current;
@@ -188,10 +204,15 @@ export function StudentLayout({ children }: { children: ReactNode }) {
                 )}
               </>
             ) : phase === "pending_approval" ? (
-              <div className="badge badge-warning h-full gap-1">
+              <Button
+                className="btn-warning btn-sm h-full"
+                onClick={() => pendingRef.current?.showModal()}>
                 <Hourglass size={16} />
                 <Trans>Waiting for the teacher</Trans>
-              </div>
+                {student.approvalCode !== undefined && (
+                  <span className="font-mono">{formatApprovalCode(student.approvalCode)}</span>
+                )}
+              </Button>
             ) : (
               <Button
                 className="btn-primary btn-sm h-full"
@@ -211,26 +232,7 @@ export function StudentLayout({ children }: { children: ReactNode }) {
         <ErrorBoundary>
           <CompletedModal ref={completedRef} />
           <SubmitModal ref={submitRef} />
-          {phase === "pending_approval" && (
-            <div role="alert" className="alert alert-warning mb-4">
-              <Hourglass />
-              <div className="flex flex-col gap-2">
-                <span>
-                  <Trans>
-                    You asked to finish the test: to confirm it, ask your teacher to enter the
-                    following code in the &quot;submission requests&quot; section of the contest
-                    management page. In the meantime you can no longer change your answers. If the
-                    teacher sends the test back, you can keep answering until the end of your time.
-                  </Trans>
-                </span>
-                {student.approvalCode !== undefined && (
-                  <span className="font-mono text-3xl" data-testid="approval-code">
-                    {String(student.approvalCode).padStart(3, "0")}
-                  </span>
-                )}
-              </div>
-            </div>
-          )}
+          <PendingApprovalModal ref={pendingRef} />
           <Prose>
             {longName && <h1 className="text-pretty">{longName}</h1>}
             {children}

@@ -233,12 +233,37 @@ describe("StudentLayout", () => {
         venue: makeVenue({ participationWindow: ongoing() }),
       });
 
-      expect(screen.getByRole("alert")).toBeInTheDocument();
-      // The code to give to the teacher, always with 3 digits.
-      expect(screen.getByTestId("approval-code")).toHaveTextContent("007");
+      // The code to give to the teacher is in a dialog, visible wherever the student scrolled.
+      const dialog = getDialog("In attesa dell'insegnante");
+      await waitFor(() => expect(dialog).toHaveAttribute("open"));
+      // Always with 3 digits.
+      expect(within(dialog).getByTestId("approval-code")).toHaveTextContent("007");
       expect(screen.queryByRole("button", { name: "Termina" })).not.toBeInTheDocument();
       // The time keeps running: the teacher can send the test back.
       expect(screen.queryByText("00:00")).not.toBeInTheDocument();
+    });
+
+    it("shows the code again from the navbar after closing the dialog", async () => {
+      const user = userEvent.setup();
+      await renderLayout(null, {
+        contest: approvalContest(),
+        student: makeStudent({
+          participationWindow: ongoing(),
+          status: "pending_approval",
+          approvalCode: 42,
+        }),
+        venue: makeVenue({ participationWindow: ongoing() }),
+      });
+
+      const dialog = getDialog("In attesa dell'insegnante");
+      await waitFor(() => expect(dialog).toHaveAttribute("open"));
+      act(() => (dialog as HTMLDialogElement).close());
+      expect(dialog).not.toHaveAttribute("open");
+
+      const badge = screen.getByRole("button", { name: /In attesa dell'insegnante/ });
+      expect(badge).toHaveTextContent("042");
+      await user.click(badge);
+      expect(dialog).toHaveAttribute("open");
     });
 
     it("shows the end of the test when the teacher approves", async () => {
@@ -260,6 +285,7 @@ describe("StudentLayout", () => {
       );
       await waitForSuspense();
       expect(getDialog("Prova terminata")).not.toHaveAttribute("open");
+      await waitFor(() => expect(getDialog("In attesa dell'insegnante")).toHaveAttribute("open"));
 
       await act(() =>
         rerender(
@@ -269,7 +295,7 @@ describe("StudentLayout", () => {
         ),
       );
       await waitFor(() => expect(getDialog("Prova terminata")).toHaveAttribute("open"));
-      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      expect(getDialog("In attesa dell'insegnante")).not.toHaveAttribute("open");
     });
   });
 

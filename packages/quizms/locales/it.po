@@ -631,6 +631,7 @@ msgid "View test"
 msgstr "Vedi Prova"
 
 #: packages/quizms/src/web/student/layout.tsx
+#: packages/quizms/src/web/student/modals.tsx
 msgid "Waiting for the teacher"
 msgstr "In attesa dell'insegnante"
 
@@ -670,7 +671,7 @@ msgstr "stai usando un browser non supportato!"
 msgid "you are using an unsupported version of {browserName}!"
 msgstr "stai usando una versione di {browserName} non supportata!"
 
-#: packages/quizms/src/web/student/layout.tsx
+#: packages/quizms/src/web/student/modals.tsx
 msgid "You asked to finish the test: to confirm it, ask your teacher to enter the following code in the \"submission requests\" section of the contest management page. In the meantime you can no longer change your answers. If the teacher sends the test back, you can keep answering until the end of your time."
 msgstr "Hai chiesto di terminare la prova: per confermarla, chiedi all'insegnante di inserire il seguente codice nella sezione \"richieste di consegna\" della pagina di gestione della gara. Nel frattempo non puoi più modificare le tue risposte. Se l'insegnante ti restituisce la prova, potrai continuare a rispondere fino allo scadere del tuo tempo."
 

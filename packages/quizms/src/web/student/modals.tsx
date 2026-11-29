@@ -76,6 +76,41 @@ export function PointsTable({ schema }: { schema: Schema }) {
   );
 }
 
+/** Formats the code to give to the teacher, always with 3 digits. */
+export function formatApprovalCode(code: number) {
+  return String(code).padStart(3, "0");
+}
+
+/**
+ * Shown while the submission request waits for the teacher (`teacher_approval` mode): it is in the
+ * middle of the screen, so that the teacher can read the code wherever the student scrolled to.
+ */
+export function PendingApprovalModal({ ref }: { ref: RefObject<HTMLDialogElement | null> }) {
+  const { t } = useLingui();
+  const { student } = useStudent();
+
+  return (
+    <Modal ref={ref} title={t`Waiting for the teacher`}>
+      <p>
+        <Trans>
+          You asked to finish the test: to confirm it, ask your teacher to enter the following code
+          in the &quot;submission requests&quot; section of the contest management page. In the
+          meantime you can no longer change your answers. If the teacher sends the test back, you
+          can keep answering until the end of your time.
+        </Trans>
+      </p>
+      {student.approvalCode !== undefined && (
+        <p className="flex justify-center pt-3">
+          <span className="font-mono text-5xl font-bold" data-testid="approval-code">
+            {formatApprovalCode(student.approvalCode)}
+          </span>
+        </p>
+      )}
+    </Modal>
+  );
+}
+PendingApprovalModal.displayName = "PendingApprovalModal";
+
 export function SubmitModal({ ref }: { ref: RefObject<HTMLDialogElement | null> }) {
   const { t } = useLingui();
   const { submit, contest } = useStudent();
