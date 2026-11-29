@@ -30,6 +30,11 @@ import {
 import { docId } from "./schemas";
 import { publicProcedure, studentProcedure } from "./trpc";
 
+/** A 3-digit code (000-999) the student shows to the teacher to have a request approved. */
+export function randomApprovalCode() {
+  return crypto.randomInt(1000);
+}
+
 export function studentHash(contest: Contest, userData: NonNullable<Student["userData"]>) {
   return hash("sha256", getNormalizedUserData(contest, { userData }));
 }
@@ -72,7 +77,7 @@ export const studentLogin = publicProcedure
         token: data.token,
         name: data.userData.name,
         surname: data.userData.surname,
-        approvalCode: Math.round(Math.random() * 1000),
+        approvalCode: randomApprovalCode(),
         status: "pending",
         createdAt: Timestamp.now(),
       });
@@ -235,12 +240,12 @@ export const studentSubmitContest = studentProcedure.mutation(async (opts) => {
     }
     if (student.status === "submitted" || student.status === "pending_approval") return;
 
-    // The participation window is left untouched: it keeps the time allotted to the student, so
-    // that the teacher can reopen the contest if the student submitted by mistake.
+    // The participation window is left untouched: it keeps the time allotted to the student.
     if (needsApproval) {
       t.update(ref, {
         status: "pending_approval",
         terminationRequestedAt: Timestamp.now(),
+        approvalCode: randomApprovalCode(),
         updatedAt: Timestamp.now(),
       });
     } else {

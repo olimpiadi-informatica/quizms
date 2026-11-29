@@ -225,11 +225,17 @@ describe("StudentLayout", () => {
     it("shows the waiting state while the request is pending", async () => {
       await renderLayout(null, {
         contest: approvalContest(),
-        student: makeStudent({ participationWindow: ongoing(), status: "pending_approval" }),
+        student: makeStudent({
+          participationWindow: ongoing(),
+          status: "pending_approval",
+          approvalCode: 7,
+        }),
         venue: makeVenue({ participationWindow: ongoing() }),
       });
 
       expect(screen.getByRole("alert")).toBeInTheDocument();
+      // The code to give to the teacher, always with 3 digits.
+      expect(screen.getByTestId("approval-code")).toHaveTextContent("007");
       expect(screen.queryByRole("button", { name: "Termina" })).not.toBeInTheDocument();
       // The time keeps running: the teacher can send the test back.
       expect(screen.queryByText("00:00")).not.toBeInTheDocument();
@@ -280,14 +286,6 @@ describe("StudentLayout", () => {
       });
       expect(screen.getByRole("button", { name: "Termina" })).toBeDisabled();
       expect(screen.getByText("00:00")).toBeInTheDocument();
-    });
-
-    it("is not terminated after the teacher reopens the student", async () => {
-      await renderLayout(null, {
-        student: makeStudent({ participationWindow: ongoing(), status: "ongoing" }),
-        venue: makeVenue({ participationWindow: ongoing() }),
-      });
-      expect(screen.getByRole("button", { name: "Termina" })).toBeEnabled();
     });
 
     it("offers results and restart when the contest can be restarted", async () => {

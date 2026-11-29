@@ -366,43 +366,27 @@ function assertPendingApproval(student: Student) {
   }
 }
 
-/** Reopens the contest of a student who submitted before the end of their window, e.g. by mistake. */
-export const teacherReopenStudent = teacherProcedure
-  .input(runningStudentInput)
-  .mutation(async (opts) => {
-    const { input: data, ctx } = opts;
-    logger.info("Teacher reopen student received", { data });
-
-    await updateRunningStudent(ctx.claims.schoolId, data, (student) => {
-      if (student.status !== "submitted") {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "Lo studente non ha consegnato" });
-      }
-      assertTimeLeft(student);
-      return {
-        status: "ongoing",
-        submittedAt: FieldValue.delete(),
-        submittedBy: FieldValue.delete(),
-        terminationRequestedAt: FieldValue.delete(),
-      };
-    });
-  });
-
 /**
  * Approves the submission request of a student (`teacher_approval` mode). Also allowed after the
  * end of the window: it only records the submission.
  */
 export const teacherApproveSubmission = teacherProcedure
-  .input(runningStudentInput)
+  .input(runningStudentInput.extend({ approvalCode: z.number().int() }))
   .mutation(async (opts) => {
-    const { input: data, ctx } = opts;
+    const { input, ctx } = opts;
+    const { approvalCode, ...data } = input;
     logger.info("Teacher approve submission received", { data });
 
     await updateRunningStudent(ctx.claims.schoolId, data, (student) => {
       assertPendingApproval(student);
+      if (student.approvalCode !== approvalCode) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Codice di conferma errato" });
+      }
       return {
         status: "submitted",
         submittedAt: Timestamp.now(),
         submittedBy: "student",
+        approvalCode: FieldValue.delete(),
       };
     });
   });
@@ -420,6 +404,7 @@ export const teacherRejectSubmission = teacherProcedure
       return {
         status: "ongoing",
         terminationRequestedAt: FieldValue.delete(),
+        approvalCode: FieldValue.delete(),
       };
     });
   });

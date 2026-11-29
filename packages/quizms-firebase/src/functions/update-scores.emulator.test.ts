@@ -117,6 +117,7 @@ describe("updateScoresHandler", () => {
           answers: correct,
           status: "pending_approval",
           terminationRequestedAt: requestedAt,
+          approvalCode: 42,
         }),
         makeStudent({ id: "ongoing", token: "token", answers: correct, status: "ongoing" }),
       ],
@@ -135,6 +136,7 @@ describe("updateScoresHandler", () => {
       submittedBy: "student",
       score: 8,
     });
+    expect(students.pending.approvalCode).toBeUndefined();
     expect(students.ongoing.status).toBe("ongoing");
     expect(students.ongoing.score).toBe(8);
   });

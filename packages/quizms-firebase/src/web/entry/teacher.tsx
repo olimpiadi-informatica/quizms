@@ -15,7 +15,6 @@ import {
   teacherImportStudents,
   teacherRejectStudentRestore,
   teacherRejectSubmission,
-  teacherReopenStudent,
   teacherSetStudentsDisabled,
   teacherUpdateStudent,
 } from "~/web/common/api";
@@ -89,9 +88,8 @@ function TeacherInner({ user, schoolId }: { user: User; schoolId: string }) {
         setStudentsDisabled={(venueId, studentIds, disabled) =>
           teacherSetStudentsDisabled(user, { venueId, studentIds, disabled })
         }
-        reopenStudent={(venueId, studentId) => teacherReopenStudent(user, { venueId, studentId })}
-        approveSubmission={(venueId, studentId) =>
-          teacherApproveSubmission(user, { venueId, studentId })
+        approveSubmission={(venueId, studentId, approvalCode) =>
+          teacherApproveSubmission(user, { venueId, studentId, approvalCode })
         }
         rejectSubmission={(venueId, studentId) =>
           teacherRejectSubmission(user, { venueId, studentId })

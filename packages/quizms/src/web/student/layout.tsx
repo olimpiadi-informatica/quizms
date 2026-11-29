@@ -214,13 +214,21 @@ export function StudentLayout({ children }: { children: ReactNode }) {
           {phase === "pending_approval" && (
             <div role="alert" className="alert alert-warning mb-4">
               <Hourglass />
-              <span>
-                <Trans>
-                  You asked to finish the test: tell your teacher so they can confirm it. In the
-                  meantime you can no longer change your answers. If the teacher sends the test
-                  back, you can keep answering until the end of your time.
-                </Trans>
-              </span>
+              <div className="flex flex-col gap-2">
+                <span>
+                  <Trans>
+                    You asked to finish the test: to confirm it, ask your teacher to enter the
+                    following code in the &quot;submission requests&quot; section of the contest
+                    management page. In the meantime you can no longer change your answers. If the
+                    teacher sends the test back, you can keep answering until the end of your time.
+                  </Trans>
+                </span>
+                {student.approvalCode !== undefined && (
+                  <span className="font-mono text-3xl" data-testid="approval-code">
+                    {String(student.approvalCode).padStart(3, "0")}
+                  </span>
+                )}
+              </div>
             </div>
           )}
           <Prose>

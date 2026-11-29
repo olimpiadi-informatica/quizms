@@ -6,10 +6,10 @@ import userEvent from "@testing-library/user-event";
 import { saveAs } from "file-saver";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Announcement, Contest, StudentRestore, Venue } from "~/models";
+import type { Announcement, Contest, Student, StudentRestore, Venue } from "~/models";
 import { UiLanguageProvider } from "~/web/components/ui-language-provider";
 
-import { makeContest, makeVenue } from "../test-utils";
+import { makeContest, makeStudent, makeVenue } from "../test-utils";
 import { TeacherContext, type TeacherContextProps } from "./context";
 import TeacherDashboard from "./dashboard";
 
@@ -23,10 +23,16 @@ type Overrides = {
   venue?: Partial<Venue>;
   announcements?: Announcement[];
   restores?: StudentRestore[];
+  students?: Student[];
 } & Partial<
   Pick<
     TeacherContextProps,
-    "startContestWindow" | "stopContestWindow" | "getPdfStatements" | "finalizeVenue"
+    | "startContestWindow"
+    | "stopContestWindow"
+    | "getPdfStatements"
+    | "finalizeVenue"
+    | "approveSubmission"
+    | "rejectSubmission"
   >
 >;
 
@@ -35,6 +41,7 @@ function makeTeacherContext({
   venue: venueOverrides,
   announcements = [],
   restores = [],
+  students = [],
   ...props
 }: Overrides = {}) {
   const contest = makeContest(contestOverrides);
@@ -55,7 +62,7 @@ function makeTeacherContext({
     logout: vi.fn(),
     getPdfStatements: vi.fn().mockResolvedValue({}),
     useAnnouncements: () => announcements,
-    useStudents: () => [[], vi.fn()] as const,
+    useStudents: () => [students, vi.fn()] as const,
     useStudentRestores: () => [restores, approve, reject] as const,
     ...props,
   };
@@ -328,6 +335,78 @@ describe("TeacherDashboard", () => {
       await user.click(approveButton);
       await waitFor(() => expect(approve).toHaveBeenCalledOnce());
       expect(approve.mock.calls[0][0]).toMatchObject({ id: "r3", approvalCode: 333 });
+    });
+  });
+
+  describe("submission requests", () => {
+    const approvalSettings = (): Contest["onlineSettings"] => ({
+      ...onlineSettings()!,
+      terminationMode: "teacher_approval",
+    });
+    const pending = () =>
+      makeStudent({
+        id: "s1",
+        token: "TOKEN42",
+        userData: { name: "Grace", surname: "Hopper" },
+        participationWindow: {
+          start: new Date(Date.now() - hour),
+          end: new Date(Date.now() + hour),
+        },
+        status: "pending_approval",
+        terminationRequestedAt: new Date(),
+        approvalCode: 7,
+      });
+
+    function requestRow() {
+      const card = screen.getByText("Richieste di consegna").closest(".card") as HTMLElement;
+      return within(card).getByText("Hopper").closest("tr") as HTMLElement;
+    }
+
+    it("are shown only in teacher approval mode", () => {
+      renderDashboard({ contest: { onlineSettings: onlineSettings() } });
+      expect(screen.queryByText("Richieste di consegna")).not.toBeInTheDocument();
+    });
+
+    it("approves a request only with the code shown to the student", async () => {
+      const user = userEvent.setup();
+      const approveSubmission = vi.fn().mockResolvedValue(undefined);
+      renderDashboard({
+        contest: { onlineSettings: approvalSettings() },
+        students: [pending()],
+        approveSubmission,
+        rejectSubmission: vi.fn(),
+      });
+
+      const row = requestRow();
+      await user.click(within(row).getByRole("button", { name: "Approva la consegna" }));
+      const dialog = within(row).getByRole("dialog");
+      const code = within(dialog).getByLabelText(/Codice di conferma/);
+      const approveButton = within(dialog).getByRole("button", { name: "Approva" });
+
+      await user.type(code, "8");
+      expect(approveButton).toBeDisabled();
+
+      await user.clear(code);
+      await user.type(code, "7");
+      expect(approveButton).toBeEnabled();
+      await user.click(approveButton);
+      await waitFor(() =>
+        expect(approveSubmission).toHaveBeenCalledExactlyOnceWith("venue-1", "s1", 7),
+      );
+    });
+
+    it("sends a request back without a code", async () => {
+      const user = userEvent.setup();
+      const rejectSubmission = vi.fn().mockResolvedValue(undefined);
+      renderDashboard({
+        contest: { onlineSettings: approvalSettings() },
+        students: [pending()],
+        approveSubmission: vi.fn(),
+        rejectSubmission,
+      });
+
+      await user.click(within(requestRow()).getByRole("button", { name: "Restituisci" }));
+      expect(rejectSubmission).toHaveBeenCalledExactlyOnceWith("venue-1", "s1");
     });
   });
 

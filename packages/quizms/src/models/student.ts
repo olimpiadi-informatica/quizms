@@ -41,6 +41,11 @@ export const studentSchema = z
     submittedBy: z.enum(["student", "teacher"]),
     /** When the student requested the submission (`teacher_approval` mode) */
     terminationRequestedAt: z.date(),
+    /**
+     * Code shown to the student while the submission request is pending: the teacher enters it to
+     * approve the request, proving they are looking at the student's screen.
+     */
+    approvalCode: z.number().int(),
 
     variantId: z.string(),
     answers: z.record(z.string(), answerSchema),
