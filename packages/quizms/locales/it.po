@@ -15,6 +15,10 @@ msgstr "{label} mancante"
 msgid "{name} {surname} is trying to access the contest. To approve the request, enter the confirmation code they were shown."
 msgstr "{name} {surname} sta cercando di accedere alla gara. Per approvarlo, inserisci il codice di conferma che gli è stato mostrato."
 
+#: packages/quizms/src/web/teacher/dashboard-submission-requests.tsx
+msgid "{name} wants to finish the test. To approve the submission, enter the confirmation code they were shown."
+msgstr "{name} vuole terminare la prova. Per approvare la consegna, inserisci il codice di conferma che gli è stato mostrato."
+
 #: packages/quizms/src/web/teacher/dashboard.tsx
 msgid "<0>Code:</0> <1>{token}</1>"
 msgstr "<0>Codice:</0> <1>{token}</1>"
@@ -68,6 +72,7 @@ msgid "Answer"
 msgstr "Risposta"
 
 #: packages/quizms/src/web/teacher/dashboard-student-restore.tsx
+#: packages/quizms/src/web/teacher/dashboard-submission-requests.tsx
 msgid "Approve"
 msgstr "Approva"
 
@@ -104,7 +109,6 @@ msgstr "Torna a schermo intero"
 #: packages/quizms/src/web/teacher/table/delete-all.tsx
 #: packages/quizms/src/web/teacher/table/delete.tsx
 #: packages/quizms/src/web/teacher/table/finalize.tsx
-#: packages/quizms/src/web/teacher/table/status-cell.tsx
 msgid "Cancel"
 msgstr "Annulla"
 
@@ -114,12 +118,14 @@ msgstr "Annulla inizio gara"
 
 #: packages/quizms/src/web/student/modals.tsx
 #: packages/quizms/src/web/teacher/dashboard-student-restore.tsx
+#: packages/quizms/src/web/teacher/dashboard-submission-requests.tsx
 #: packages/quizms/src/web/teacher/dashboard.tsx
 #: packages/quizms/src/web/teacher/table/finalize.tsx
 msgid "Confirm"
 msgstr "Conferma"
 
 #: packages/quizms/src/web/teacher/dashboard-student-restore.tsx
+#: packages/quizms/src/web/teacher/dashboard-submission-requests.tsx
 msgid "Confirmation code"
 msgstr "Codice di conferma"
 
@@ -182,6 +188,7 @@ msgid "Enter {label}"
 msgstr "Inserisci {label}"
 
 #: packages/quizms/src/web/teacher/dashboard-student-restore.tsx
+#: packages/quizms/src/web/teacher/dashboard-submission-requests.tsx
 msgid "Enter code"
 msgstr "Inserisci codice"
 
@@ -360,14 +367,6 @@ msgstr "Rifiuta"
 #: packages/quizms/src/web/components/error/index.tsx
 msgid "Reload"
 msgstr "Ricarica"
-
-#: packages/quizms/src/web/teacher/table/status-cell.tsx
-msgid "Reopen"
-msgstr "Riapri"
-
-#: packages/quizms/src/web/teacher/table/status-cell.tsx
-msgid "Reopen contest"
-msgstr "Riapri la gara"
 
 #: packages/quizms/src/models/variant.ts
 msgid "Repeated options: {options}"
@@ -576,10 +575,6 @@ msgstr "Lo studente {name} {surname} non può essere finalizzato: {reason}."
 msgid "The student {name} {surname} has been entered more than once"
 msgstr "Lo studente {name} {surname} è stato inserito più volte"
 
-#: packages/quizms/src/web/teacher/table/status-cell.tsx
-msgid "The student <0>{name}</0> will be able to keep answering until the end of their time. The answers already given are kept."
-msgstr "Lo studente <0>{name}</0> potrà continuare a rispondere fino allo scadere del suo tempo. Le risposte già date vengono mantenute."
-
 #: packages/quizms/src/web/student/modals.tsx
 msgid "The test is over."
 msgstr "La prova è terminata."
@@ -636,6 +631,7 @@ msgid "View test"
 msgstr "Vedi Prova"
 
 #: packages/quizms/src/web/student/layout.tsx
+#: packages/quizms/src/web/student/modals.tsx
 msgid "Waiting for the teacher"
 msgstr "In attesa dell'insegnante"
 
@@ -675,9 +671,9 @@ msgstr "stai usando un browser non supportato!"
 msgid "you are using an unsupported version of {browserName}!"
 msgstr "stai usando una versione di {browserName} non supportata!"
 
-#: packages/quizms/src/web/student/layout.tsx
-msgid "You asked to finish the test: tell your teacher so they can confirm it. In the meantime you can no longer change your answers. If the teacher sends the test back, you can keep answering until the end of your time."
-msgstr "Hai chiesto di terminare la prova: avvisa l'insegnante perché possa confermarla. Nel frattempo non puoi più modificare le tue risposte. Se l'insegnante ti restituisce la prova, potrai continuare a rispondere fino allo scadere del tuo tempo."
+#: packages/quizms/src/web/student/modals.tsx
+msgid "You asked to finish the test: to confirm it, ask your teacher to enter the following code in the \"submission requests\" section of the contest management page. In the meantime you can no longer change your answers. If the teacher sends the test back, you can keep answering until the end of your time."
+msgstr "Hai chiesto di terminare la prova: per confermarla, chiedi all'insegnante di inserire il seguente codice nella sezione \"richieste di consegna\" della pagina di gestione della gara. Nel frattempo non puoi più modificare le tue risposte. Se l'insegnante ti restituisce la prova, potrai continuare a rispondere fino allo scadere del tuo tempo."
 
 #: packages/quizms/src/web/student/layout.tsx
 msgid "You cannot leave this page or exit full-screen mode."

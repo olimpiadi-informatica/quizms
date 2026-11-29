@@ -27,10 +27,11 @@ export type TeacherContextProps = {
     studentIds: string[],
     disabled: boolean,
   ) => Promise<unknown>;
-  /** Funzione per riaprire la gara di uno studente che ha consegnato (opzionale) */
-  reopenStudent?: (venueId: string, studentId: string) => Promise<void>;
-  /** Funzione per approvare la richiesta di consegna di uno studente (opzionale) */
-  approveSubmission?: (venueId: string, studentId: string) => Promise<void>;
+  /**
+   * Funzione per approvare la richiesta di consegna di uno studente, con il codice di conferma
+   * mostrato allo studente (opzionale)
+   */
+  approveSubmission?: (venueId: string, studentId: string, approvalCode: number) => Promise<void>;
   /** Funzione per rifiutare la richiesta di consegna di uno studente (opzionale) */
   rejectSubmission?: (venueId: string, studentId: string) => Promise<void>;
 
@@ -73,7 +74,6 @@ export function useTeacher(): Omit<OmitContestParam<TeacherContextProps>, `use${
     finalizeVenue,
     importStudents,
     setStudentsDisabled,
-    reopenStudent,
     approveSubmission,
     rejectSubmission,
     ...ctx
@@ -88,9 +88,10 @@ export function useTeacher(): Omit<OmitContestParam<TeacherContextProps>, `use${
     importStudents: (students: Student[]) => importStudents(venueId, students),
     setStudentsDisabled: (studentIds: string[], disabled: boolean) =>
       setStudentsDisabled(venueId, studentIds, disabled),
-    reopenStudent: reopenStudent && ((studentId: string) => reopenStudent(venueId, studentId)),
     approveSubmission:
-      approveSubmission && ((studentId: string) => approveSubmission(venueId, studentId)),
+      approveSubmission &&
+      ((studentId: string, approvalCode: number) =>
+        approveSubmission(venueId, studentId, approvalCode)),
     rejectSubmission:
       rejectSubmission && ((studentId: string) => rejectSubmission(venueId, studentId)),
   };

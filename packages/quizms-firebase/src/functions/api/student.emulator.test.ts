@@ -550,15 +550,20 @@ describe("studentSubmitContest", () => {
       const student = await getStudent();
       expect(student?.status).toBe("pending_approval");
       expect(student?.terminationRequestedAt).toEqual(NOW);
+      expect(student?.approvalCode).toEqual(expect.any(Number));
+      expect(student?.approvalCode).toBeGreaterThanOrEqual(0);
+      expect(student?.approvalCode).toBeLessThan(1000);
       expect(student?.submittedAt).toBeUndefined();
       expect(student?.participationWindow).toEqual(studentWindow);
     });
 
-    it("keeps the first request time when submitting again", async () => {
+    it("keeps the first request time and code when submitting again", async () => {
       await asStudent(claims).studentSubmitContest();
+      const code = (await getStudent())?.approvalCode;
       vi.setSystemTime(new Date("2030-05-10T10:00:05Z"));
       await asStudent(claims).studentSubmitContest();
       expect((await getStudent())?.terminationRequestedAt).toEqual(NOW);
+      expect((await getStudent())?.approvalCode).toBe(code);
     });
 
     it("rejects answers while waiting for the teacher", async () => {

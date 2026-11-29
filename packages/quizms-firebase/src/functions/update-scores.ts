@@ -42,6 +42,7 @@ export async function updateScoresHandler(request: Request) {
           update.status = "submitted";
           update.submittedAt = student.terminationRequestedAt ?? Timestamp.now();
           update.submittedBy = "student";
+          update.approvalCode = FieldValue.delete();
         }
 
         if (Object.keys(update).length > 0) {

@@ -1,10 +1,6 @@
-import { useRef } from "react";
-
-import { Trans, useLingui } from "@lingui/react/macro";
-import { Form, FormButton, Modal, SubmitButton } from "@olinfo/react-components";
+import { useLingui } from "@lingui/react/macro";
 import type { ICellRendererParams } from "ag-grid-community";
 import { format } from "date-fns";
-import { RotateCcw } from "lucide-react";
 
 import type { Student, StudentPhase } from "~/models";
 import { useStudentPhase } from "~/web/student/phase";
@@ -18,7 +14,7 @@ export function StudentStatusCell({ data }: ICellRendererParams<Student>) {
 
 function StudentStatus({ student }: { student: Student }) {
   const { t } = useLingui();
-  const { venue, reopenStudent } = useTeacher();
+  const { venue } = useTeacher();
   const phase = useStudentPhase(student);
 
   const labels: Record<StudentPhase, string> = {
@@ -36,17 +32,6 @@ function StudentStatus({ student }: { student: Student }) {
     expired: "badge-neutral",
   };
 
-  // Same conditions as `teacherReopenStudent`. `useStudentPhase` re-renders the cell when the
-  // window ends, so the button disappears then.
-  const canReopen =
-    !!reopenStudent &&
-    phase === "submitted" &&
-    !venue.finalized &&
-    !!venue.token &&
-    student.token === venue.token &&
-    !!student.participationWindow &&
-    student.participationWindow.end > new Date();
-
   const submittedAt = student.submittedAt && format(student.submittedAt, "HH:mm");
   const tooltip =
     phase === "submitted" && submittedAt
@@ -61,62 +46,9 @@ function StudentStatus({ student }: { student: Student }) {
         {labels[phase]}
         {phase === "submitted" && submittedAt && ` ${submittedAt}`}
       </span>
-      {canReopen && <ReopenButton student={student} reopen={reopenStudent} />}
       {phase === "pending_approval" && !venue.finalized && (
         <SubmissionRequestActions student={student} />
       )}
     </div>
-  );
-}
-
-function ReopenButton({
-  student,
-  reopen,
-}: {
-  student: Student;
-  reopen: (studentId: string) => Promise<void>;
-}) {
-  const { t } = useLingui();
-  const ref = useRef<HTMLDialogElement>(null);
-  const name = [student.userData?.name, student.userData?.surname].filter(Boolean).join(" ");
-
-  const confirm = async () => {
-    await reopen(student.id);
-    ref.current?.close();
-  };
-
-  return (
-    <>
-      <button
-        type="button"
-        className="btn btn-ghost btn-xs"
-        title={t`Reopen contest`}
-        onClick={() => ref.current?.showModal()}>
-        <RotateCcw size={14} />
-        <span className="sr-only">
-          <Trans>Reopen contest</Trans>
-        </span>
-      </button>
-      <Modal ref={ref} title={t`Reopen contest`}>
-        <div className="prose">
-          <p>
-            <Trans>
-              The student <b>{name}</b> will be able to keep answering until the end of their time.
-              The answers already given are kept.
-            </Trans>
-          </p>
-          <Form onSubmit={confirm} className="!max-w-full">
-            <div className="flex flex-wrap justify-center gap-2">
-              <FormButton onClick={() => ref.current?.close()}>
-                <Trans>Cancel</Trans>
-              </FormButton>
-              <SubmitButton className="btn-warning">
-                <Trans>Reopen</Trans>
-              </SubmitButton>
-            </div>
-          </Form>
-        </div>
-      </Modal>
-    </>
   );
 }

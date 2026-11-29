@@ -1,6 +1,7 @@
-import { Suspense, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 
 import { Trans, useLingui } from "@lingui/react/macro";
+import { Form, Modal, NumberField, SubmitButton } from "@olinfo/react-components";
 import { format } from "date-fns";
 import { sortBy } from "lodash-es";
 import { Check, X } from "lucide-react";
@@ -10,24 +11,35 @@ import { useStudentPhase } from "~/web/student/phase";
 
 import { useTeacher, useTeacherStudents } from "./context";
 
-/** Approve and reject buttons for a pending submission request. */
+/**
+ * Reject and approve buttons for a pending submission request. As for the access requests, the
+ * teacher approves by entering the code shown on the student's screen.
+ */
 export function SubmissionRequestActions({ student }: { student: Student }) {
   const { t } = useLingui();
   const { approveSubmission, rejectSubmission } = useTeacher();
+  const modalRef = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
-  const run = async (action?: (studentId: string) => Promise<void>) => {
-    if (!action) return;
+  const name = [student.userData?.name, student.userData?.surname].filter(Boolean).join(" ");
+
+  const reject = async () => {
+    if (!rejectSubmission) return;
     setBusy(true);
     setError(undefined);
     try {
-      await action(student.id);
+      await rejectSubmission(student.id);
     } catch (err) {
       setError((err as Error).message);
     } finally {
       setBusy(false);
     }
+  };
+
+  const approve = async ({ approvalCode }: { approvalCode: number }) => {
+    await approveSubmission?.(student.id, approvalCode);
+    modalRef.current?.close();
   };
 
   return (
@@ -38,7 +50,7 @@ export function SubmissionRequestActions({ student }: { student: Student }) {
           className="btn btn-square btn-error btn-xs"
           disabled={busy}
           title={t`Send back`}
-          onClick={() => run(rejectSubmission)}>
+          onClick={reject}>
           <X size={14} />
           <span className="sr-only">
             <Trans>Send back</Trans>
@@ -46,17 +58,40 @@ export function SubmissionRequestActions({ student }: { student: Student }) {
         </button>
       )}
       {approveSubmission && (
-        <button
-          type="button"
-          className="btn btn-square btn-success btn-xs"
-          disabled={busy}
-          title={t`Approve submission`}
-          onClick={() => run(approveSubmission)}>
-          <Check size={14} />
-          <span className="sr-only">
-            <Trans>Approve submission</Trans>
-          </span>
-        </button>
+        <>
+          <button
+            type="button"
+            className="btn btn-square btn-success btn-xs"
+            disabled={busy}
+            title={t`Approve submission`}
+            onClick={() => modalRef.current?.showModal()}>
+            <Check size={14} />
+            <span className="sr-only">
+              <Trans>Approve submission</Trans>
+            </span>
+          </button>
+          <Modal ref={modalRef} title={t`Confirm`}>
+            <p>
+              <Trans>
+                {name} wants to finish the test. To approve the submission, enter the confirmation
+                code they were shown.
+              </Trans>
+            </p>
+            <Form onSubmit={approve} className="!max-w-full">
+              <NumberField
+                field="approvalCode"
+                label={t`Confirmation code`}
+                placeholder={t`Enter code`}
+              />
+              {({ approvalCode }) => (
+                <SubmitButton
+                  disabled={approvalCode == null || approvalCode !== student.approvalCode}>
+                  <Trans>Approve</Trans>
+                </SubmitButton>
+              )}
+            </Form>
+          </Modal>
+        </>
       )}
       {error && <span className="text-xs text-error">{error}</span>}
     </div>
