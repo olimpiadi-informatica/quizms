@@ -125,6 +125,10 @@ msgstr "Log in to the contest"
 msgid "Log out"
 msgstr "Log out"
 
+#: packages/quizms-firebase/src/web/admin/school-table.tsx
+msgid "Login URL"
+msgstr "Login URL"
+
 #: packages/quizms-firebase/src/web/admin/announcements.tsx
 msgid "Message"
 msgstr "Message"
