@@ -10,6 +10,7 @@ import { validate } from "@olinfo/quizms/utils";
 import type { DocumentSnapshot, FirestoreDataConverter } from "firebase/firestore";
 import type z from "zod";
 
+import { userSchema } from "~/models/user";
 import { websiteSchema } from "~/models/website";
 import { convertFromFirestore } from "~/utils/firestore";
 
@@ -32,6 +33,7 @@ export const announcementConverter = converter(announcementSchema);
 export const contestConverter = converter(contestSchema);
 export const studentConverter = converter(studentSchema);
 export const studentRestoreConvert = converter(studentRestoreSchema);
+export const userConverter = converter(userSchema);
 export const variantConverter = converter(variantSchema);
 export const venueConverter = converter(venueSchema);
 export const websiteConverter = converter(websiteSchema);

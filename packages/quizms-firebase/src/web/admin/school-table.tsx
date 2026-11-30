@@ -1,12 +1,17 @@
-import { Suspense, useMemo } from "react";
+import { Suspense, useCallback, useMemo } from "react";
 
 import { useLingui } from "@lingui/react/macro";
 import { AgGrid, Loading } from "@olinfo/quizms/components";
 import type { Student, Venue } from "@olinfo/quizms/models";
-import type { CellEditRequestEvent, ColDef, ICellRendererParams } from "ag-grid-community";
+import type {
+  CellEditRequestEvent,
+  ColDef,
+  ICellRendererParams,
+  ValueGetterParams,
+} from "ag-grid-community";
 
 import { adminSetVenueFinalized } from "~/web/common/api";
-import { venueConverter } from "~/web/common/converters";
+import { userConverter, venueConverter, websiteConverter } from "~/web/common/converters";
 import { useCollection } from "~/web/hooks";
 import { useCount } from "~/web/hooks/count";
 
@@ -19,6 +24,33 @@ export function SchoolTable() {
   const [venues] = useCollection("venues", venueConverter, {
     constraints: { contestId: contest.id },
   });
+  const [teachers] = useCollection("users", userConverter, {
+    constraints: { role: "teacher" },
+  });
+  const [websites] = useCollection("websites", websiteConverter);
+
+  const teacherByUsername = useMemo(
+    () => new Map(teachers.map((teacher) => [teacher.username, teacher])),
+    [teachers],
+  );
+
+  const origin = useMemo(() => {
+    const website = websites.find((w) => w.contests.includes(contest.id));
+    return website?.origin ?? window.location.origin;
+  }, [websites, contest.id]);
+
+  const getLoginUrl = useCallback(
+    (venue: Venue) => {
+      const teacher = teacherByUsername.get(venue.schoolId);
+      if (!teacher) return "";
+      const basePath = process.env.NODE_ENV === "development" ? "/firebase/teacher" : "/teacher";
+      const url = new URL(basePath, origin);
+      url.searchParams.set("username", teacher.username);
+      url.searchParams.set("password", teacher.password);
+      return url.href;
+    },
+    [teacherByUsername, origin],
+  );
 
   const colDefs = useMemo(
     (): ColDef[] => [
@@ -57,8 +89,22 @@ export function SchoolTable() {
         cellDataType: "boolean",
         editable: true,
       },
+      {
+        colId: "loginUrl",
+        headerName: t`Login URL`,
+        minWidth: 250,
+        flex: 1,
+        sortable: false,
+        valueGetter: ({ data }: ValueGetterParams<Venue>) => (data ? getLoginUrl(data) : ""),
+        cellRenderer: ({ value }: ICellRendererParams<Venue, string>) =>
+          value ? (
+            <a href={value} target="_blank" rel="noreferrer" className="link">
+              {value}
+            </a>
+          ) : null,
+      },
     ],
-    [t],
+    [t, getLoginUrl],
   );
 
   const onCellEditRequest = async (ev: CellEditRequestEvent) => {
