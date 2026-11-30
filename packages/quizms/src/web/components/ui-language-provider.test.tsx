@@ -136,19 +136,22 @@ describe("UiLanguageScope", () => {
     const user = userEvent.setup();
     await renderScope(["it", "en"]);
 
-    const select = screen.getByRole("combobox", { name: "Lingua / Language" });
-    expect([...select.querySelectorAll("option")].map((o) => o.value)).toEqual(["it", "en"]);
+    const button = screen.getByRole("button", { name: "Lingua / Language" });
+    expect(button).toHaveTextContent("IT");
+    expect(button.querySelector("svg")).toBeInTheDocument();
     expect(screen.getByText("locale: it")).toBeInTheDocument();
 
-    await user.selectOptions(select, "en");
+    await user.click(button);
+    await user.click(screen.getByRole("button", { name: "EN" }));
 
+    expect(button).toHaveTextContent("EN");
     expect(screen.getByText("locale: en")).toBeInTheDocument();
     expect(localStorage.getItem("quizms_ui_language")).toBe("en");
   });
 
   it("hides the selector with a single language", async () => {
     await renderScope(["en"]);
-    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Lingua / Language" })).not.toBeInTheDocument();
     expect(screen.getByText("locale: en")).toBeInTheDocument();
   });
 

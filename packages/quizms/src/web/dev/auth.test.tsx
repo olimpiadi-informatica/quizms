@@ -62,7 +62,8 @@ describe("DevProvider", () => {
     await renderDev(makeContest({ languages: ["it", "en"] }));
 
     expect(screen.getByText("Lingua del testo: it")).toBeInTheDocument();
-    await user.selectOptions(screen.getByRole("combobox", { name: "Lingua / Language" }), "en");
+    await user.click(screen.getByRole("button", { name: "Lingua / Language" }));
+    await user.click(screen.getByRole("button", { name: "EN" }));
 
     await waitFor(() => expect(screen.getByText("Lingua del testo: en")).toBeInTheDocument());
     expect(new URLSearchParams(window.location.search).get("lang")).toBe("en");

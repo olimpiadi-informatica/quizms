@@ -106,7 +106,8 @@ describe("quizms dev", () => {
     await problem("Quanto fa sei per sette?").waitFor({ timeout: 30_000 });
     await problem("sei per sette").getByLabel("Risposta").fill("42");
 
-    await page.getByRole("combobox", { name: "Lingua / Language" }).selectOption("en");
+    await page.getByRole("button", { name: "Lingua / Language" }).click();
+    await page.getByRole("button", { name: "EN" }).click();
 
     await page.getByText("Welcome to the test contest.").waitFor();
     await problem("What is six times seven?").waitFor();
