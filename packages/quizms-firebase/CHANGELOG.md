@@ -1,5 +1,16 @@
 # @olinfo/quizms-firebase
 
+## 5.6.0
+
+### Minor Changes
+
+- [#117](https://github.com/olimpiadi-informatica/quizms/pull/117) [`572a322`](https://github.com/olimpiadi-informatica/quizms/commit/572a3225bbf07ac0a015080f620299fef59680be) Thanks [@franfill1](https://github.com/franfill1)! - Added a **Login URL** column to the admin schools table (`SchoolTable`) that displays a clickable link to the teacher login page with each school's `username` and `password` pre-filled as search parameters.
+
+### Patch Changes
+
+- Updated dependencies [[`d16e71a`](https://github.com/olimpiadi-informatica/quizms/commit/d16e71a110c492abd46e3104f9abebc023baeab0)]:
+  - @olinfo/quizms@5.5.0
+
 ## 5.5.0
 
 ### Minor Changes
