@@ -125,6 +125,10 @@ msgstr "Accedi alla gara"
 msgid "Log out"
 msgstr "Esci"
 
+#: packages/quizms-firebase/src/web/admin/school-table.tsx
+msgid "Login URL"
+msgstr "URL di accesso"
+
 #: packages/quizms-firebase/src/web/admin/announcements.tsx
 msgid "Message"
 msgstr "Messaggio"
