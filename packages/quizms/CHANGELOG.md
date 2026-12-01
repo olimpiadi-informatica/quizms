@@ -1,5 +1,11 @@
 # @olinfo/quizms
 
+## 5.5.0
+
+### Minor Changes
+
+- [#116](https://github.com/olimpiadi-informatica/quizms/pull/116) [`d16e71a`](https://github.com/olimpiadi-informatica/quizms/commit/d16e71a110c492abd46e3104f9abebc023baeab0) Thanks [@franfill1](https://github.com/franfill1)! - Show an inline SVG flag next to the two-letter language code in the language picker.
+
 ## 5.4.0
 
 ### Minor Changes
