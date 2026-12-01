@@ -10,9 +10,14 @@ import {
 } from "react";
 
 import { I18nProvider } from "@lingui/react";
+import { Dropdown, DropdownButton, DropdownItem, DropdownMenu } from "@olinfo/react-components";
+import clsx from "clsx";
+import { ChevronDown } from "lucide-react";
 
 import { type I18n, loadUiLocale, setActiveUiLocale, uiLocales } from "~/i18n";
 import { type LocalizedString, localize } from "~/models/localized";
+
+import { LanguageFlag } from "./language-flag";
 
 /** The language given to the nearest `UiLanguageProvider` (also one without a UI catalog). */
 const LanguageCodeContext = createContext<string | undefined>(undefined);
@@ -246,17 +251,26 @@ export function LanguageSelect({
 }) {
   if (languages.length < 2) return null;
   return (
-    <select
-      className="select select-sm select-ghost"
-      aria-label="Lingua / Language"
-      value={value}
-      onChange={(e) => onChange(e.target.value)}>
-      {languages.map((lang) => (
-        <option key={lang} value={lang}>
-          {lang.toUpperCase()}
-        </option>
-      ))}
-    </select>
+    <Dropdown className="dropdown-end">
+      <DropdownButton className="btn-sm gap-1.5" ariaLabel="Lingua / Language">
+        <LanguageFlag language={value} />
+        <span>{value.toUpperCase()}</span>
+        <ChevronDown size={14} aria-hidden="true" />
+      </DropdownButton>
+      <DropdownMenu className="min-w-24">
+        {languages.map((lang) => (
+          <DropdownItem key={lang}>
+            <button
+              type="button"
+              className={clsx("flex items-center gap-2", lang === value && "active")}
+              onClick={() => onChange(lang)}>
+              <LanguageFlag language={lang} className="pointer-events-none" />
+              <span className="pointer-events-none">{lang.toUpperCase()}</span>
+            </button>
+          </DropdownItem>
+        ))}
+      </DropdownMenu>
+    </Dropdown>
   );
 }
 LanguageSelect.displayName = "LanguageSelect";

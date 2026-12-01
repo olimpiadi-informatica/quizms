@@ -95,31 +95,29 @@ describe("StudentLayout", () => {
       const setLanguage = vi.fn();
       await renderLayout(null, { contest, language: "it", setLanguage });
 
-      const select = screen.getByRole("combobox", { name: "Lingua / Language" });
-      expect(select).toHaveValue("it");
-      expect(
-        within(select)
-          .getAllByRole("option")
-          .map((o) => o.textContent),
-      ).toEqual(["IT", "EN"]);
+      const button = screen.getByRole("button", { name: "Lingua / Language" });
+      expect(button).toHaveTextContent("IT");
+      expect(screen.getByRole("button", { name: "IT" }).querySelector("svg")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "EN" }).querySelector("svg")).toBeInTheDocument();
 
-      await userEvent.selectOptions(select, "en");
+      await userEvent.click(button);
+      await userEvent.click(screen.getByRole("button", { name: "EN" }));
       expect(setLanguage).toHaveBeenCalledExactlyOnceWith("en");
     });
 
     it("reflects the current language", async () => {
       await renderLayout(null, { contest, language: "en", setLanguage: () => {} });
-      expect(screen.getByRole("combobox", { name: "Lingua / Language" })).toHaveValue("en");
+      expect(screen.getByRole("button", { name: "Lingua / Language" })).toHaveTextContent("EN");
     });
 
     it("is hidden for single-language contests", async () => {
       await renderLayout(null, { setLanguage: () => {} });
-      expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Lingua / Language" })).not.toBeInTheDocument();
     });
 
     it("is hidden when the language cannot be changed", async () => {
       await renderLayout(null, { contest });
-      expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Lingua / Language" })).not.toBeInTheDocument();
     });
   });
 

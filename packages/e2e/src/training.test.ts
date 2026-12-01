@@ -106,9 +106,10 @@ describe("training website", () => {
     await start();
     await problem("sei per sette").getByLabel("Risposta").fill("42");
 
-    const select = page.getByRole("combobox", { name: "Lingua / Language" });
-    expect(await select.inputValue()).toBe("it");
-    await select.selectOption("en");
+    const picker = page.getByRole("button", { name: "Lingua / Language" });
+    expect(await picker.textContent()).toContain("IT");
+    await picker.click();
+    await page.getByRole("button", { name: "EN", exact: true }).click();
 
     await expect.poll(() => problem("What is six times seven?").count()).toBe(1);
     expect(await page.getByText("Quanto fa sei per sette?").count()).toBe(0);
