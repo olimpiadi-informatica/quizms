@@ -1,5 +1,11 @@
 # @olinfo/quizms
 
+## 5.5.1
+
+### Patch Changes
+
+- [#120](https://github.com/olimpiadi-informatica/quizms/pull/120) [`72b740e`](https://github.com/olimpiadi-informatica/quizms/commit/72b740e88c16fe97ac3764c3964559dd7f90baea) Thanks [@Alenygam](https://github.com/Alenygam)! - A contest with no `matching_rules` no longer reports every student as entered more than once when finalizing the school.
+
 ## 5.5.0
 
 ### Minor Changes
