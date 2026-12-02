@@ -320,6 +320,8 @@ export function userDataMatch(
   student1: { userData?: Student["userData"] },
   student2: { userData?: Student["userData"] },
 ) {
+  // Without rules there is no way to tell students apart: never report them as the same.
+  if (contest.matchingRules.length === 0) return false;
   return contest.matchingRules.every((rule) => {
     const fields = rule.fields.map(
       (fieldName) => contest.userData.find((field) => field.name === fieldName)!,

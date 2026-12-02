@@ -258,6 +258,12 @@ describe("userDataMatch", () => {
     expect(userDataMatch(partial, mario, swapped)).toBe(false);
     expect(userDataMatch(partial, mario, oneWrong)).toBe(true);
   });
+
+  it("never matches when there are no rules", () => {
+    const noRules = contestSchema.parse({ ...baseContest, matchingRules: [] });
+    const luigi = student({ surname: "Bianchi", name: "Luigi", birthDate });
+    expect(userDataMatch(noRules, mario, luigi)).toBe(false);
+  });
 });
 
 describe("translatable texts", () => {

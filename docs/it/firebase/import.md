@@ -16,6 +16,7 @@ I contests sono descritti dal file `data/contests.{toml,yaml,csv,json,jsonl}`. I
 | `long_name`            | Nome esteso della gara.                                                              | `string` o tabella | Opzionale.                                                           |
 | `problem_ids`          | ID dei problemi.                                                                     | `string[]` |                                                                      |
 | `user_data`            | Informazioni personali richieste agli studenti durante la registrazione.             | `object[]` |                                                                      |
+| `matching_rules`       | Regole per riconoscere gli studenti inseriti più volte.                              | `object[]` | Vedi [sotto](#regole-di-corrispondenza). Può essere vuoto.           |
 | `has_variants`         | Se ci sono più varianti dei testi.                                                   | `boolean`  |                                                                      |
 | `has_online`           | Se la gara può essere svolta online.                                                 | `boolean`  |                                                                      |
 | `has_pdf`              | Se la gara può essere svolta in modalità cartacea.                                   | `boolean`  |                                                                      |
@@ -50,6 +51,27 @@ Le informazioni personali nel campo `user_data` devono avere il seguente formato
 | `max`    | Valore massimo del campo.                                        | `number` o `date`               | Richiesto per i campi data, opzionale per i campi numerici. |
 | `pinned` | Se appuntare il campo a sinistra nella tabella degli insegnanti. | `boolean`                       | Opzionale.                                                  |
 
+### Regole di corrispondenza
+
+Prima di finalizzare una scuola, la pagina dell'insegnante controlla che nessuno studente sia stato inserito più volte. Due studenti sono considerati la stessa persona se soddisfano **tutte** le regole in `matching_rules`. Ogni regola ha il seguente formato:
+
+| Campo      | Descrizione                                                                  | Tipo       | Note                                       |
+|------------|------------------------------------------------------------------------------|------------|--------------------------------------------|
+| `fields`   | Nomi dei campi di `user_data` confrontati dalla regola.                      | `string[]` |                                            |
+| `required` | Quanti campi devono essere uguali perché la regola sia soddisfatta.          | `number`   | Opzionale, predefinito tutti i campi.      |
+| `ordered`  | Se `false`, i valori vengono confrontati indipendentemente dal campo in cui si trovano (ad esempio nome e cognome scambiati corrispondono comunque). | `boolean`  | Opzionale, predefinito `false`. |
+
+I valori vengono confrontati senza distinguere tra maiuscole e minuscole. Se `matching_rules` è vuoto, gli studenti non vengono mai segnalati come duplicati.
+
+Ad esempio, le seguenti regole segnalano due studenti come la stessa persona se hanno lo stesso nome e cognome (anche scambiati), e almeno due tra classe, sezione e data di nascita sono uguali:
+
+```toml
+matching_rules = [
+    { fields = ["surname", "name"] },
+    { fields = ["classYear", "classSection", "birthDate"], required = 2 },
+]
+```
+
 
 ::: details Esempio di file
 
@@ -66,6 +88,10 @@ user_data = [
     { name = "classYear",    label = "Classe",          type = "number", size = "xs", min = 1, max = 5 },
     { name = "classSection", label = "Sezione",         type = "text",   size = "xs" },
     { name = "birthDate",    label = "Data di nascita", type = "date",   min = 1990-01-01, max = 2013-12-31 },
+]
+matching_rules = [
+    { fields = ["surname", "name"] },
+    { fields = ["classYear", "classSection", "birthDate"], required = 2 },
 ]
 has_variants = true
 has_online = true
@@ -112,6 +138,10 @@ oii-scolastiche:
       type: date
       min: 1990-01-01
       max: 2013-12-31
+  matching_rules:
+    - fields: [surname, name]
+    - fields: [classYear, classSection, birthDate]
+      required: 2
   has_variants: true
   has_online: true
   has_pdf: true
@@ -167,6 +197,10 @@ oii-scolastiche:
         "min": "1990-01-01",
         "max": "2013-12-31"
       }
+    ],
+    "matching_rules": [
+      { "fields": ["surname", "name"] },
+      { "fields": ["classYear", "classSection", "birthDate"], "required": 2 }
     ],
     "has_variants": true,
     "has_online": true,
