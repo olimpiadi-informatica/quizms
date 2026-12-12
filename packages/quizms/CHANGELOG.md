@@ -1,5 +1,15 @@
 # @olinfo/quizms
 
+## 5.5.1
+
+### Patch Changes
+
+- [#120](https://github.com/olimpiadi-informatica/quizms/pull/120) [`72b740e`](https://github.com/olimpiadi-informatica/quizms/commit/72b740e88c16fe97ac3764c3964559dd7f90baea) Thanks [@Alenygam](https://github.com/Alenygam)! - A contest with no `matching_rules` no longer reports every student as entered more than once when finalizing the school.
+
+- [#128](https://github.com/olimpiadi-informatica/quizms/pull/128) [`ce52afb`](https://github.com/olimpiadi-informatica/quizms/commit/ce52afb94a41286864649bf504984da45f121727) Thanks [@franfill1](https://github.com/franfill1)! - Compile Asymptote figures as vector SVGs on Linux instead of rasterizing them at 720 DPI via `-tex pdflatex`, and add an inactivity timeout with automatic retries when fetching remote statements.
+
+- [#127](https://github.com/olimpiadi-informatica/quizms/pull/127) [`d43ad4f`](https://github.com/olimpiadi-informatica/quizms/commit/d43ad4f2840cba339b8d3265707b8b551c4ef331) Thanks [@franfill1](https://github.com/franfill1)! - Fix blank-page crash on iPadOS/Safari caused by `Buffer` usage in `hash()`, lower minimum supported Safari version to 16.4, handle iOS/iPadOS WebKit third-party browsers in `BrowserCheck`, disable fullscreen enforcement on iOS/iPadOS devices (including desktop-mode touch iPads) and when `document.fullscreenEnabled` is `false`, and wrap startup in a top-level `ErrorBoundary`.
+
 ## 5.5.0
 
 ### Minor Changes
