@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { hash } from "~/utils/hash";
 import { Rng, randomToken, shuffle } from "~/utils/random";
@@ -10,6 +10,16 @@ describe("hash", () => {
     // Seeded randomness (and therefore variant generation) depends on these values.
     expect(hash("")).toMatchInlineSnapshot("8159030233313507");
     expect(hash("quizms")).toMatchInlineSnapshot("6546886038360674");
+  });
+
+  it("works without Node Buffer in browser environments", () => {
+    vi.stubGlobal("Buffer", undefined);
+    try {
+      expect(hash("")).toBe(8159030233313507);
+      expect(hash("quizms")).toBe(6546886038360674);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("returns a safe integer", () => {

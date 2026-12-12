@@ -3,9 +3,24 @@ import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Modal } from "@olinfo/react-components";
 import type { IResult } from "ua-parser-js";
-import { BrowserName, BrowserType, EngineName } from "ua-parser-js/enums";
+import { BrowserName, BrowserType, EngineName, OSName } from "ua-parser-js/enums";
 
 import { hash, useUserAgent } from "~/utils";
+
+type Version = readonly [major: number, minor: number];
+
+function parseVersion(version: string | undefined): Version | undefined {
+  if (!version) return undefined;
+  const [majorStr, minorStr] = version.split(".");
+  const major = Number(majorStr);
+  if (!Number.isFinite(major)) return undefined;
+  const minor = minorStr === undefined ? 0 : Number(minorStr);
+  return [major, Number.isFinite(minor) ? minor : 0];
+}
+
+function isVersionLessThan(a: Version, b: Version): boolean {
+  return a[0] === b[0] ? a[1] < b[1] : a[0] < b[0];
+}
 
 export function BrowserCheck({ children }: { children: ReactNode }) {
   const ua = useUserAgent();
@@ -24,15 +39,36 @@ export function BrowserCheck({ children }: { children: ReactNode }) {
     );
   }
 
-  const browserName = ua.browser.name?.replace("Mobile ", "");
-  const engineMajorVersion = ua.engine.version?.split(".")[0];
+  const rawBrowserName = ua.browser.name?.replace("Mobile ", "");
 
-  const { name, version } =
-    ua.engine.name === EngineName.BLINK && engineMajorVersion
-      ? { name: BrowserName.CHROMIUM, version: Number(engineMajorVersion) }
-      : { name: browserName, version: Number(ua.browser.major) };
+  let name: string | undefined;
+  let browserName: string | undefined;
+  let version: Version | undefined;
 
-  if (!name || !(name in browserVersions)) {
+  if (ua.engine.name === EngineName.BLINK && ua.engine.version) {
+    name = BrowserName.CHROMIUM;
+    browserName = rawBrowserName;
+    version = parseVersion(ua.engine.version);
+  } else if (
+    ua.engine.name === EngineName.WEBKIT &&
+    ua.os.name === OSName.IOS &&
+    rawBrowserName !== BrowserName.SAFARI &&
+    rawBrowserName !== BrowserName.WEBKIT
+  ) {
+    // Third-party browsers on iOS/iPadOS (Chrome, Firefox, Edge, ...) use the system WebKit
+    // engine, whose feature support matches the iOS version rather than the app's own version.
+    name = BrowserName.SAFARI;
+    browserName = ua.os.name;
+    version = parseVersion(ua.os.version);
+  } else {
+    name = rawBrowserName;
+    browserName = rawBrowserName;
+    version =
+      parseVersion(ua.browser.version) ??
+      (ua.os.name === OSName.IOS ? parseVersion(ua.os.version) : undefined);
+  }
+
+  if (!name || !(name in browserVersions) || !version) {
     return (
       <>
         {children}
@@ -45,7 +81,7 @@ export function BrowserCheck({ children }: { children: ReactNode }) {
     );
   }
 
-  if (version < browserVersions[name].minimum) {
+  if (isVersionLessThan(version, browserVersions[name].minimum)) {
     return (
       <div className="flex grow items-center justify-center m-6 text-center">
         <BrowserWarning
@@ -57,7 +93,7 @@ export function BrowserCheck({ children }: { children: ReactNode }) {
     );
   }
 
-  if (version < browserVersions[name].recommended) {
+  if (isVersionLessThan(version, browserVersions[name].recommended)) {
     return (
       <>
         {children}
@@ -74,6 +110,22 @@ export function BrowserCheck({ children }: { children: ReactNode }) {
 }
 BrowserCheck.displayName = "BrowserCheck";
 
+function getSessionItem(key: string): string | null {
+  try {
+    return sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function setSessionItem(key: string, value: string) {
+  try {
+    sessionStorage.setItem(key, value);
+  } catch {
+    // Private mode or blocked storage: ignore persistence errors.
+  }
+}
+
 function BrowserModal({
   message,
   description,
@@ -88,9 +140,10 @@ function BrowserModal({
   const uaHash = useMemo(() => hash(JSON.stringify(ua)), [ua]);
 
   useEffect(() => {
-    if (ref.current && !sessionStorage.getItem(`browser-check-shown-${uaHash}`)) {
-      ref.current.onclose = () => sessionStorage.setItem(`browser-check-shown-${uaHash}`, "1");
-      ref.current.showModal();
+    const modal = ref.current;
+    if (modal && !modal.open && !getSessionItem(`browser-check-shown-${uaHash}`)) {
+      modal.onclose = () => setSessionItem(`browser-check-shown-${uaHash}`, "1");
+      modal.showModal();
     }
   }, [uaHash]);
 
@@ -134,8 +187,8 @@ function BrowserWarning({
 }
 BrowserWarning.displayName = "BrowserWarning";
 
-const browserVersions: Record<string, { minimum: number; recommended: number }> = {
-  [BrowserName.CHROMIUM]: { minimum: 109, recommended: 120 },
-  [BrowserName.FIREFOX]: { minimum: 121, recommended: 126 },
-  [BrowserName.SAFARI]: { minimum: 17.0, recommended: 18.0 },
+const browserVersions: Record<string, { minimum: Version; recommended: Version }> = {
+  [BrowserName.CHROMIUM]: { minimum: [109, 0], recommended: [120, 0] },
+  [BrowserName.FIREFOX]: { minimum: [121, 0], recommended: [126, 0] },
+  [BrowserName.SAFARI]: { minimum: [16, 4], recommended: [18, 0] },
 };
