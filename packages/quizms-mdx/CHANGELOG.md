@@ -1,5 +1,13 @@
 # @olinfo/quizms-mdx
 
+## 5.2.3
+
+### Patch Changes
+
+- [#128](https://github.com/olimpiadi-informatica/quizms/pull/128) [`ce52afb`](https://github.com/olimpiadi-informatica/quizms/commit/ce52afb94a41286864649bf504984da45f121727) Thanks [@franfill1](https://github.com/franfill1)! - Compile Asymptote figures as vector SVGs on Linux instead of rasterizing them at 720 DPI via `-tex pdflatex`, and add an inactivity timeout with automatic retries when fetching remote statements.
+- Updated dependencies [[`72b740e`](https://github.com/olimpiadi-informatica/quizms/commit/72b740e88c16fe97ac3764c3964559dd7f90baea), [`ce52afb`](https://github.com/olimpiadi-informatica/quizms/commit/ce52afb94a41286864649bf504984da45f121727), [`d43ad4f`](https://github.com/olimpiadi-informatica/quizms/commit/d43ad4f2840cba339b8d3265707b8b551c4ef331)]:
+  - @olinfo/quizms@5.5.1
+
 ## 5.2.2
 
 ### Patch Changes
