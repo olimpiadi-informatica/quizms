@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import type { ReactNode } from "react";
 
-import { render, screen } from "@testing-library/react";
+import { Form } from "@olinfo/react-components";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import type { Contest, Student } from "~/models";
@@ -9,7 +10,7 @@ import { StudentContext, type StudentContextProps } from "~/web/student/context"
 import { StatementLanguageContext } from "~/web/student/language";
 
 import { makeContest, makeStudent, studentProviderProps } from "../test-utils";
-import { StudentForm } from "./student-form";
+import { StudentForm, StudentFormField } from "./student-form";
 import { UiLanguageProvider } from "./ui-language-provider";
 
 function renderForm({
@@ -95,5 +96,33 @@ describe("StudentForm", () => {
     });
     expect(screen.getByLabelText(/Classe/)).toHaveAttribute("type", "text");
     expect(screen.getByLabelText(/Codice prova/)).toBeInTheDocument();
+  });
+});
+
+describe("StudentFormField", () => {
+  it("normalizes both name and surname while preserving spaces as the user types", () => {
+    const contest = makeContest();
+    render(
+      <UiLanguageProvider language="it">
+        <Form onSubmit={() => {}}>
+          {contest.userData.map((field) => (
+            <StudentFormField key={field.name} field={field} />
+          ))}
+        </Form>
+      </UiLanguageProvider>,
+    );
+
+    const nameInput = screen.getByLabelText(/Nome/);
+    const surnameInput = screen.getByLabelText(/Cognome/);
+
+    fireEvent.change(nameInput, { target: { value: "maria " } });
+    expect(nameInput).toHaveValue("Maria ");
+    fireEvent.change(nameInput, { target: { value: "maria   rosa" } });
+    expect(nameInput).toHaveValue("Maria Rosa");
+
+    fireEvent.change(surnameInput, { target: { value: "de " } });
+    expect(surnameInput).toHaveValue("De ");
+    fireEvent.change(surnameInput, { target: { value: "de   rossi" } });
+    expect(surnameInput).toHaveValue("De Rossi");
   });
 });
