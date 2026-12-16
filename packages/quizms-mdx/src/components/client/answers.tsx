@@ -221,7 +221,7 @@ export function OpenAnswer({ type = "openText" }: OpenAnswerProps) {
     }
 
     if (type === "openNumber") {
-      if (!/^-?\d*\.?\d*$/.test(trimmed)) return;
+      if (!/^-?\d*$/.test(trimmed)) return;
       setRawValue(trimmed);
       const parsed = parseOpenNumber(trimmed);
       if (parsed !== undefined) {
