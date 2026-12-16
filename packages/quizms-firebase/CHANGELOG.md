@@ -1,5 +1,11 @@
 # @olinfo/quizms-firebase
 
+## 5.6.1
+
+### Patch Changes
+
+- [#131](https://github.com/olimpiadi-informatica/quizms/pull/131) [`39b15f6`](https://github.com/olimpiadi-informatica/quizms/commit/39b15f6aa86e39e8f632c1fa084d15eb25fde46d) Thanks [@franfill1](https://github.com/franfill1)! - Generate student approval codes in the `100`–`999` range instead of `0`–`999` so they never start with a leading zero.
+
 ## 5.6.0
 
 ### Minor Changes
