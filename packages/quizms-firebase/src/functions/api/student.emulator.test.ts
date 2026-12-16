@@ -145,6 +145,34 @@ describe("studentLogin", () => {
     expect(await getStudents("other-venue")).toEqual([]);
   });
 
+  it("rejects a token of an expired venue", async () => {
+    vi.setSystemTime(new Date("2030-05-10T10:30:01Z"));
+    await expect(anonymous.studentLogin(loginInput)).rejects.toThrow(
+      expect.objectContaining({ code: "FORBIDDEN", message: "Codice prova scaduto" }),
+    );
+    expect(await getStudents()).toEqual([]);
+  });
+
+  it("does not restore a student for an expired venue", async () => {
+    await seed(db, {
+      students: [
+        makeStudent({
+          id: "existing",
+          uid: "old-uid",
+          token: "venue-token",
+          participationWindow: studentWindow,
+          userDataHash: userDataHash({ name: "Mario", surname: "Rossi" }),
+        }),
+      ],
+    });
+
+    vi.setSystemTime(new Date("2030-05-10T10:30:01Z"));
+    await expect(anonymous.studentLogin(loginInput)).rejects.toThrow(
+      expect.objectContaining({ code: "FORBIDDEN", message: "Codice prova scaduto" }),
+    );
+    expect((await db.collection("studentRestores").get()).empty).toBe(true);
+  });
+
   it("rejects incomplete user data", async () => {
     await expect(
       anonymous.studentLogin({ ...loginInput, userData: { name: "Mario" } as any }),

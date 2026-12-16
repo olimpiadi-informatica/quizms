@@ -14,6 +14,7 @@ const messages = {
   contestEnded: "Gara già terminata",
   contestAlreadyStarted: "Gara già iniziata",
   invalidToken: "Codice prova non valido",
+  expiredToken: "Codice prova scaduto",
   alreadyParticipated: "Hai già partecipato a questa gara",
   invalidLogin: "Accesso non valido",
   invalidStudent: "Studente non valido",
