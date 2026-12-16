@@ -551,7 +551,7 @@ describe("studentSubmitContest", () => {
       expect(student?.status).toBe("pending_approval");
       expect(student?.terminationRequestedAt).toEqual(NOW);
       expect(student?.approvalCode).toEqual(expect.any(Number));
-      expect(student?.approvalCode).toBeGreaterThanOrEqual(0);
+      expect(student?.approvalCode).toBeGreaterThanOrEqual(100);
       expect(student?.approvalCode).toBeLessThan(1000);
       expect(student?.submittedAt).toBeUndefined();
       expect(student?.participationWindow).toEqual(studentWindow);

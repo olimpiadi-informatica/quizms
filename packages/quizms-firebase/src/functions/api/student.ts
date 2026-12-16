@@ -30,9 +30,9 @@ import {
 import { docId } from "./schemas";
 import { publicProcedure, studentProcedure } from "./trpc";
 
-/** A 3-digit code (000-999) the student shows to the teacher to have a request approved. */
+/** A 3-digit code (100-999) the student shows to the teacher to have a request approved. */
 export function randomApprovalCode() {
-  return crypto.randomInt(1000);
+  return crypto.randomInt(100, 1000);
 }
 
 export function studentHash(contest: Contest, userData: NonNullable<Student["userData"]>) {
