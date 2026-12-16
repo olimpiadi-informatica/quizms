@@ -53,7 +53,7 @@ export function StudentFormField({
   }
   if (field.type === "text") {
     const refine =
-      field.name === "name"
+      field.name === "name" || field.name === "surname"
         ? (s: string) => normalizeName(s)
         : field.title
           ? (s: string) => titleCase(s)
