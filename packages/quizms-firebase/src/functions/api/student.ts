@@ -56,8 +56,11 @@ export const studentLogin = publicProcedure
     if (!venue) {
       throw apiError("BAD_REQUEST", "invalidToken");
     }
-    if (venue.contestId !== data.contestId) {
+    if (venue.contestId !== data.contestId || !venue.participationWindow) {
       throw apiError("FORBIDDEN", "invalidToken");
+    }
+    if (isPast(venue.participationWindow.end)) {
+      throw apiError("FORBIDDEN", "expiredToken");
     }
 
     const contest = await getContest(venue.contestId);

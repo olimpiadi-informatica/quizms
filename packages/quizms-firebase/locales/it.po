@@ -55,6 +55,10 @@ msgstr "Inserisci il messaggio"
 msgid "Enter the title"
 msgstr "Inserisci il titolo"
 
+#: packages/quizms-firebase/src/web/common/api.ts
+msgid "Expired test code"
+msgstr "Codice prova scaduto"
+
 #: packages/quizms-firebase/src/web/admin/dashboard.tsx
 #: packages/quizms-firebase/src/web/admin/export.tsx
 msgid "Export"

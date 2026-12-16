@@ -39,6 +39,7 @@ const errorMessages: Record<ApiErrorReason, MessageDescriptor> = {
   contestEnded: msg`The contest has already ended`,
   contestAlreadyStarted: msg`The contest has already started`,
   invalidToken: msg`Invalid test code`,
+  expiredToken: msg`Expired test code`,
   alreadyParticipated: msg`You have already taken part in this contest`,
   invalidLogin: msg`Invalid login`,
   invalidStudent: msg`Invalid student`,
