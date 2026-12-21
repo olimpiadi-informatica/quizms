@@ -99,7 +99,7 @@
     "lucide-react": "^0.562.0",
     "magic-string": "^0.30.21",
     "mini-svg-data-uri": "^1.4.4",
-    "papaparse": "^5.5.4",
+    "papaparse": "^5.7.1",
     "playwright": "^1.62.1",
     "prop-types": "^15.8.1",
     "pure-rand": "^7.0.1",
